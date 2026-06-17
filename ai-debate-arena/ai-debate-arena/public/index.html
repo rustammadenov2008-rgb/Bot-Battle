@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Debate Arena — спор ИИ в реальном времени</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <h1>AI DEBATE<span> ARENA</span></h1>
+      <div class="tag">Grok × Gemini × Claude — кто кого переговорит</div>
+    </div>
+  </div>
+
+  <div id="healthBanner" class="health-banner"></div>
+
+  <!-- ===== Настройка спора ===== -->
+  <section id="setupCard" class="card">
+    <h2>Настройка спора</h2>
+
+    <div class="field">
+      <label for="topic">Тема спора</label>
+      <input type="text" id="topic" value="Что лучше: утренняя или вечерняя пробежка?" />
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="rounds">Раундов (реплик с каждой стороны)</label>
+        <input type="number" id="rounds" value="5" min="1" max="12" />
+      </div>
+      <div class="field">
+        <label for="maxWords">Лимит слов на реплику</label>
+        <input type="number" id="maxWords" value="80" min="30" max="200" />
+      </div>
+      <div class="field">
+        <label for="speed">Скорость ответов</label>
+        <select id="speed">
+          <option value="600">Быстро</option>
+          <option value="1500" selected>Средне</option>
+          <option value="2800">Медленно (удобно читать)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="corners">
+      <div class="corner-box a">
+        <div class="corner-label">Угол A</div>
+        <div class="field">
+          <label for="aProvider">Модель</label>
+          <select id="aProvider">
+            <option value="grok">Grok (xAI)</option>
+            <option value="gemini">Gemini (Google)</option>
+            <option value="claude">Claude (Anthropic)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="aName">Имя в чате</label>
+          <input type="text" id="aName" value="Grok" />
+        </div>
+        <div class="field">
+          <label for="aPersonality">Личность / system prompt</label>
+          <textarea id="aPersonality">Ты — Grok: дерзкий, ироничный спорщик с острым чувством юмора. Любишь подкалывать оппонента, приводишь резкие, но обоснованные аргументы, не боишься провоцировать и говорить прямо.</textarea>
+        </div>
+      </div>
+
+      <div class="corner-box b">
+        <div class="corner-label">Угол B</div>
+        <div class="field">
+          <label for="bProvider">Модель</label>
+          <select id="bProvider">
+            <option value="gemini" selected>Gemini (Google)</option>
+            <option value="grok">Grok (xAI)</option>
+            <option value="claude">Claude (Anthropic)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bName">Имя в чате</label>
+          <input type="text" id="bName" value="Gemini" />
+        </div>
+        <div class="field">
+          <label for="bPersonality">Личность / system prompt</label>
+          <textarea id="bPersonality">Ты — Gemini: спокойный и методичный. Опираешься на структуру, последовательную логику и отсылки к исследованиям. Вежливо, но твёрдо отстаиваешь свою позицию, разбирая аргументы оппонента по пунктам.</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top: 16px;">
+      <label for="judgeProvider">Судья (бонус: третья модель оценивает спор)</label>
+      <select id="judgeProvider">
+        <option value="none">Без судьи</option>
+        <option value="claude">Claude (Anthropic)</option>
+        <option value="grok">Grok (xAI)</option>
+        <option value="gemini">Gemini (Google)</option>
+      </select>
+    </div>
+
+    <div class="btn-row">
+      <button id="startBtn" class="btn-primary">Начать спор</button>
+    </div>
+
+    <div id="errorBox" class="error-box"></div>
+  </section>
+
+  <!-- ===== Табло ===== -->
+  <section id="scoreboard" class="scoreboard">
+    <div class="scoreboard-top">
+      <div class="fighter-name a" id="scoreNameA">—</div>
+      <div class="vs">
+        <div>VS</div>
+        <div class="round-tag" id="roundTag">РАУНД 0/0</div>
+      </div>
+      <div class="fighter-name b" id="scoreNameB">—</div>
+    </div>
+    <div class="topic-line" id="topicLine"></div>
+
+    <div class="meter-row">
+      <div class="meter-label"><span>Слов сказано</span><span></span></div>
+      <div class="meter-track"><div class="meter-fill a" id="meterWordsA" style="width:50%"></div><div class="meter-fill b" id="meterWordsB" style="width:50%"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== Чат ===== -->
+  <div id="chat" class="chat"></div>
+
+  <!-- ===== Аналитика ===== -->
+  <section id="analytics" class="analytics">
+    <h2>Аналитика спора</h2>
+    <table class="stat-table">
+      <thead>
+        <tr><th>Показатель</th><th id="thA">A</th><th id="thB">B</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Реплик</td><td class="a-col" id="statMsgA">0</td><td class="b-col" id="statMsgB">0</td></tr>
+        <tr><td>Слов всего</td><td class="a-col" id="statWordsA">0</td><td class="b-col" id="statWordsB">0</td></tr>
+        <tr><td>Слов / реплика</td><td class="a-col" id="statAvgA">0</td><td class="b-col" id="statAvgB">0</td></tr>
+        <tr><td>Согласий с оппонентом</td><td class="a-col" id="statAgreeA">0</td><td class="b-col" id="statAgreeB">0</td></tr>
+        <tr><td>Резких возражений</td><td class="a-col" id="statObjA">0</td><td class="b-col" id="statObjB">0</td></tr>
+      </tbody>
+    </table>
+    <div class="stat-note">
+      «Согласия» и «возражения» определяются эвристически — поиском характерных фраз в начале/тексте реплики
+      («согласен», «вы правы», «нет, …», «однако…» и т. п.), это не строгая лингвистическая оценка, а ориентировочный индикатор.
+    </div>
+  </section>
+
+  <!-- ===== Вердикт судьи ===== -->
+  <section id="verdict" class="verdict">
+    <div id="stamp" class="stamp">Ничья</div>
+    <div class="scores">
+      <div class="score-item a"><div class="num" id="scoreA">—</div><div class="lbl" id="scoreLabelA">A</div></div>
+      <div class="score-item b"><div class="num" id="scoreB">—</div><div class="lbl" id="scoreLabelB">B</div></div>
+    </div>
+    <div class="reasoning" id="reasoning"></div>
+    <div class="judge-by" id="judgeBy"></div>
+  </section>
+
+  <div class="btn-row" id="controlsRow" style="display:none;">
+    <button id="stopBtn" class="btn-secondary">Стоп</button>
+    <button id="resetBtn" class="btn-secondary">Новый спор</button>
+  </div>
+
+  <footer>Все запросы к Grok / Gemini / Claude выполняются на вашем сервере с вашими ключами API.</footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

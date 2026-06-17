@@ -1,0 +1,19 @@
+{
+  "name": "ai-debate-arena",
+  "version": "1.0.0",
+  "description": "Дебаты искусственных интеллектов: Grok, Gemini и (опционально) Claude спорят друг с другом на заданную тему, а третья модель выносит вердикт.",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
